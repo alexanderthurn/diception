@@ -6,56 +6,56 @@
 		{
 			"0"
 			{
-				"path"		"config/controller_triton.vdf"
+				"path"		"config/controller_triton.txt"
 			}
 		}
 		"controller_neptune"
 		{
 			"0"
 			{
-				"path"		"config/controller_neptune.vdf"
+				"path"		"config/controller_neptune.txt"
 			}
 		}
 		"controller_steamcontroller_gordon"
 		{
 			"0"
 			{
-				"path"		"config/controller_steamcontroller_gordon.vdf"
+				"path"		"config/controller_steamcontroller_gordon.txt"
 			}
 		}
 		"controller_ps4"
 		{
 			"0"
 			{
-				"path"		"config/controller_ps4.vdf"
+				"path"		"config/controller_ps4.txt"
 			}
 		}
 		"controller_ps5"
 		{
 			"0"
 			{
-				"path"		"config/controller_ps5.vdf"
+				"path"		"config/controller_ps5.txt"
 			}
 		}
 		"controller_xboxone"
 		{
 			"0"
 			{
-				"path"		"config/controller_xboxone.vdf"
+				"path"		"config/controller_xboxone.txt"
 			}
 		}
 		"controller_switch_pro"
 		{
 			"0"
 			{
-				"path"		"config/controller_switch_pro.vdf"
+				"path"		"config/controller_switch_pro.txt"
 			}
 		}
 		"controller_generic"
 		{
 			"0"
 			{
-				"path"		"config/controller_generic.vdf"
+				"path"		"config/controller_generic.txt"
 			}
 		}
 	}

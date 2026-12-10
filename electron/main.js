@@ -164,7 +164,7 @@ ipcMain.handle('steam:getUnlockedAchievements', (_e, ids) => {
 });
 
 // ── Steam Input ──────────────────────────────────────────────────────────────
-// The game's actions (steam_input/action_manifest.vdf, found by Steam through the Steamworks
+// The game's actions (steam_input/action_manifest.txt, found by Steam through the Steamworks
 // "Custom Configuration" path — steamworks.js 0.4 can't hand it the file itself). Handles are
 // looked up lazily: Steam knows them only once it has loaded the manifest.
 

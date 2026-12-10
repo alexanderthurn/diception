@@ -23,7 +23,7 @@ struct SteamApp {
     input: Option<SteamInputSetup>,
 }
 
-/// The game's Steam Input actions: names as in steam_input/action_manifest.vdf, handles found
+/// The game's Steam Input actions: names as in steam_input/action_manifest.txt, handles found
 /// lazily (Steam knows them only once it has loaded the manifest — 0 until then).
 #[cfg(not(target_os = "android"))]
 struct SteamInputSetup {
@@ -33,18 +33,18 @@ struct SteamInputSetup {
     analog: Vec<(String, u64)>,
 }
 
-/// steam_input/action_manifest.vdf at the depot root — beside the exe (Windows), beside the .app
+/// steam_input/action_manifest.txt at the depot root — beside the exe (Windows), beside the .app
 /// (macOS: exe in DICEPTION.app/Contents/MacOS) — or, in a debug build, in the project.
 #[cfg(not(target_os = "android"))]
 fn steam_input_manifest_path() -> Option<String> {
     let exe = std::env::current_exe().ok()?;
     let dir = exe.parent()?;
     let mut candidates = vec![
-        dir.join("steam_input").join("action_manifest.vdf"),
-        dir.join("..").join("..").join("..").join("steam_input").join("action_manifest.vdf"),
+        dir.join("steam_input").join("action_manifest.txt"),
+        dir.join("..").join("..").join("..").join("steam_input").join("action_manifest.txt"),
     ];
     if cfg!(debug_assertions) {
-        candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("steam_input").join("action_manifest.vdf"));
+        candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("steam_input").join("action_manifest.txt"));
     }
     candidates
         .into_iter()

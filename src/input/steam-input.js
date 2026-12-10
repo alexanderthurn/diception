@@ -1,7 +1,7 @@
 /**
  * Steam Input (Tauri on Windows/macOS, Electron on Linux/Steam Deck): every controller Steam
  * handles — the Steam Controller, the Deck, and any pad Steam Input is on for — read through the
- * game's actions (steam_input/action_manifest.vdf) and laid out as a standard Web Gamepad, so
+ * game's actions (steam_input/action_manifest.txt) and laid out as a standard Web Gamepad, so
  * the rest of the input code needs no second path.
  *
  * Each action presses the button it is bound to in the game's own gamepad bindings, so

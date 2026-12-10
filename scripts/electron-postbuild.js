@@ -21,7 +21,7 @@ if (!['mac', 'win', 'linux'].includes(platform)) {
 const ROOT = join(__dirname, '..');
 const OUT  = join(ROOT, `dist-tauri/electron-${platform}`);
 // Steam Input: the action manifest and its layouts, at the depot root (Steamworks' path
-// steam_input/action_manifest.vdf is relative to the install folder)
+// steam_input/action_manifest.txt is relative to the install folder)
 const STEAM_INPUT = join(ROOT, 'steam_input');
 const RES  = join(ROOT, 'src-tauri/resources');
 

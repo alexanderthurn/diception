@@ -2,8 +2,11 @@
 """
 Writes steam_input/: the Steam Input action manifest and one official layout per controller
 type. Steam finds the manifest through Steamworks → Steam Input → "Custom Configuration"
-(path steam_input/action_manifest.vdf, relative to the install folder); the Tauri build also
+(path steam_input/action_manifest.txt, relative to the install folder); the Tauri build also
 hands it to Steam itself (steam_input_init in src-tauri/src/lib.rs).
+
+Files are .txt, not .vdf: game-ci's Steam upload (CLI <= v0.1.77) drops every *.vdf from the
+depots. Steam reads them all the same.
 
 The action names must match src/input/steam-input.js. Run after changing either:
 
@@ -117,7 +120,7 @@ def config(ctype, trackpads):
 
 
 def manifest():
-    conf = ''.join(f'\t\t"{t}"\n\t\t{{\n\t\t\t"0"\n\t\t\t{{\n\t\t\t\t"path"\t\t"config/{t}.vdf"\n\t\t\t}}\n\t\t}}\n' for t in TYPES)
+    conf = ''.join(f'\t\t"{t}"\n\t\t{{\n\t\t\t"0"\n\t\t\t{{\n\t\t\t\t"path"\t\t"config/{t}.txt"\n\t\t\t}}\n\t\t}}\n' for t in TYPES)
     sticks = ''.join(f'\t\t\t\t"{a}"\n\t\t\t\t{{\n\t\t\t\t\t"title"\t\t"#{TOKENS[a]}"\n\t\t\t\t\t"input_mode"\t\t"joystick_move"\n\t\t\t\t}}\n' for a in STICKS)
     triggers = ''.join(f'\t\t\t\t"{a}"\t\t"#{TOKENS[a]}"\n' for a in TRIGGERS)
     buttons = ''.join(f'\t\t\t\t"{a}"\t\t"#{TOKENS[a]}"\n' for a in BUTTONS)
@@ -134,8 +137,8 @@ def manifest():
 
 os.makedirs(os.path.join(ROOT, 'config'), exist_ok=True)
 for t, pads in TYPES.items():
-    with open(os.path.join(ROOT, 'config', f'{t}.vdf'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(ROOT, 'config', f'{t}.txt'), 'w', encoding='utf-8') as f:
         f.write(config(t, pads))
-with open(os.path.join(ROOT, 'action_manifest.vdf'), 'w', encoding='utf-8') as f:
+with open(os.path.join(ROOT, 'action_manifest.txt'), 'w', encoding='utf-8') as f:
     f.write(manifest())
 print('steam_input/ written:', len(TYPES), 'layouts')

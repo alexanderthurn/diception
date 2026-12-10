@@ -5,17 +5,20 @@ nothing in the names says which is which.
 
 ## Shipped with the game — `../steam_input/`
 
-The Steam Input action manifest (`steam_input/action_manifest.vdf`) and one official layout
-per controller type (`steam_input/config/*.vdf`) live in `steam_input/` at the repo root,
+The Steam Input action manifest (`steam_input/action_manifest.txt`) and one official layout
+per controller type (`steam_input/config/*.txt`) live in `steam_input/` at the repo root,
 written by `python scripts/steam-input-layouts.py` (edit that script, not the files). Action
 names must match `src/input/steam-input.js`.
 
 The whole folder is copied to the root of every depot by the `tauri:build:*` scripts in
 `package.json` and by `scripts/electron-postbuild.js`. Steamworks → Steam Input →
-"Custom Configuration" points at `steam_input/action_manifest.vdf` (relative to the install
+"Custom Configuration" points at `steam_input/action_manifest.txt` (relative to the install
 folder). The Tauri build also hands the file to Steam itself (`steam_input_init` in
 `src-tauri/src/lib.rs`); steamworks.js (Electron) can't, so there the Steamworks setting is
 what finds it.
+
+They are `.txt`, not `.vdf`, on purpose: game-ci's Steam upload (CLI <= v0.1.77) drops every
+`*.vdf` from the depots. Steam reads them all the same.
 
 ## Read by the build, never shipped
 
