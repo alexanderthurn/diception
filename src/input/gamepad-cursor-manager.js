@@ -594,7 +594,7 @@ export class GamepadCursorManager {
                     <path d="M 0 44 L 0 64 L 20 64"  fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
                     <path d="M 44 64 L 64 64 L 64 44" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/>
                 </svg>
-                <span class="gp-cursor-label">${index + 1}</span>
+                <span class="gp-cursor-label">${this.inputManager.getHumanIndex(index) + 1}</span>
             </div>
         `;
 
@@ -707,6 +707,13 @@ export class GamepadCursorManager {
             cursor.lastColor = colorHex;
         }
 
+        // the player's number, not the raw pad index (Steam pads count from 100)
+        const label = String(this.inputManager.getHumanIndex(index) + 1);
+        if (cursor.lastLabel !== label) {
+            const labelEl = cursor.element.querySelector('.gp-cursor-label');
+            if (labelEl) labelEl.textContent = label;
+            cursor.lastLabel = label;
+        }
     }
 
     simulateMouseEvent(type, x, y, button = 0, gamepadIndex = 0) {
