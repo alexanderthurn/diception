@@ -6,8 +6,9 @@
  *
  * Each action presses the button it is bound to in the game's own gamepad bindings, so
  * in-game rebinding still applies. Steam pads get indices from STEAM_PAD_INDEX on, apart from
- * the browser's. While Steam reports any controller, the browser's pads are left out: Steam
- * also shows its controllers to the browser as a virtual pad, which would count them twice.
+ * the browser's. Pads Steam Input is off for (Xbox, PlayStation, Switch with the Steamworks
+ * defaults) stay with the browser, side by side with Steam's. Only Steam's own virtual pads are
+ * left out of the browser's list (they would count a Steam controller twice).
  */
 
 const SET = 'GameControls';
@@ -101,11 +102,27 @@ export function steamPads() {
     return Array.isArray(list) ? list.map(toPad) : [];
 }
 
-/** every local pad: Steam's when Steam reports any, else the browser's */
+/** Steam's virtual pad as the browser sees it: Valve's vendor id (28de) or Steam in the name */
+function isSteamVirtualPad(gp) {
+    return /28de|steam/i.test(gp.id);
+}
+
+/**
+ * every local pad: Steam's and the browser's together, minus the browser's copies of Steam's.
+ * On Windows, Steam's virtual pad can show up as a plain XInput pad with no vendor id; while
+ * Steam reports more controllers than virtual pads were spotted, that many XInput pads are left
+ * out as well (from the end: Steam adds its virtual pads after the real ones).
+ */
 export function localGamepads() {
     const steam = steamPads();
-    if (steam.length > 0) return steam;
-    return Array.from(navigator.getGamepads?.() ?? []).filter(Boolean);
+    const browser = Array.from(navigator.getGamepads?.() ?? []).filter((gp) => gp?.connected);
+    if (steam.length === 0) return browser;
+    const own = browser.filter((gp) => !isSteamVirtualPad(gp));
+    let hidden = steam.length - (browser.length - own.length);
+    for (let i = own.length - 1; i >= 0 && hidden > 0; i--) {
+        if (/xinput/i.test(own[i].id)) { own.splice(i, 1); hidden--; }
+    }
+    return [...steam, ...own];
 }
 
 /** a local pad by its index (browser index, or STEAM_PAD_INDEX + n) */
