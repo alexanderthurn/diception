@@ -6,7 +6,7 @@
 //
 // Usage: node scripts/electron-postbuild.js <mac|win|linux>
 
-import { copyFileSync, existsSync, readdirSync, renameSync, rmSync, statSync } from 'fs';
+import { copyFileSync, cpSync, existsSync, readdirSync, renameSync, rmSync, statSync } from 'fs';
 import { dirname, join, relative } from 'path';
 import { fileURLToPath } from 'url';
 
@@ -20,13 +20,22 @@ if (!['mac', 'win', 'linux'].includes(platform)) {
 
 const ROOT = join(__dirname, '..');
 const OUT  = join(ROOT, `dist-tauri/electron-${platform}`);
-const VDF  = join(ROOT, 'steam/game_actions_X.vdf');
+// Steam Input: the action manifest and its layouts, at the depot root (Steamworks' path
+// steam_input/action_manifest.vdf is relative to the install folder)
+const STEAM_INPUT = join(ROOT, 'steam_input');
 const RES  = join(ROOT, 'src-tauri/resources');
 
 function cp(src, dest) {
     if (!existsSync(src)) { console.warn(`  skip (not found): ${src}`); return; }
     copyFileSync(src, dest);
     console.log(`  copied: ${relative(ROOT, src)} → ${relative(ROOT, dest)}`);
+}
+
+function cpDir(src, dest) {
+    if (!existsSync(src)) { console.error(`  ERROR: not found: ${src}`); process.exit(1); }
+    rmSync(dest, { recursive: true, force: true });
+    cpSync(src, dest, { recursive: true });
+    console.log(`  copied: ${relative(ROOT, src)}/ → ${relative(ROOT, dest)}/`);
 }
 
 function rm(p) {
@@ -57,7 +66,7 @@ if (platform === 'mac') {
     // Steam dylib goes inside the .app bundle next to the binary
     const macOSDir = join(OUT, 'DICEPTION.app', 'Contents', 'MacOS');
     cp(join(RES, 'libsteam_api.dylib'), join(macOSDir, 'libsteam_api.dylib'));
-    cp(VDF, join(macOSDir, 'game_actions_X.vdf'));
+    cpDir(STEAM_INPUT, join(OUT, 'steam_input'));
 }
 
 // ── Windows ───────────────────────────────────────────────────────────────────
@@ -73,7 +82,7 @@ if (platform === 'win') {
     }
 
     cp(join(RES, 'steam_api64.dll'), join(OUT, 'steam_api64.dll'));
-    cp(VDF, join(OUT, 'game_actions_X.vdf'));
+    cpDir(STEAM_INPUT, join(OUT, 'steam_input'));
 
     // Rename main exe to DICEPTION.exe
     const exeName = readdirSync(OUT).find(n => n.endsWith('.exe') && n !== 'DICEPTION.exe');
@@ -96,7 +105,7 @@ if (platform === 'linux') {
     }
 
     cp(join(RES, 'libsteam_api.so'), join(OUT, 'libsteam_api.so'));
-    cp(VDF, join(OUT, 'game_actions_X.vdf'));
+    cpDir(STEAM_INPUT, join(OUT, 'steam_input'));
 
     // executableName is set to "diception" in package.json — no rename needed.
     // Verify it exists so CI fails loudly if electron-builder changes the name.

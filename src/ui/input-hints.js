@@ -4,6 +4,7 @@
  */
 import { loadBindings, getKeyDisplayName, getGamepadButtonName } from '../input/key-bindings.js';
 import { detectControllerType, buttonIconHTML, buttonTextureName } from '../input/controller-icons.js';
+import { localGamepads } from '../input/steam-input.js';
 
 // Action constants
 export const ACTION_MOVE_UP = 'move_up';
@@ -55,7 +56,9 @@ function getButtonLabel(controllerType, btnIndex) {
  * If preferHumanIndex is given, prefer the gamepad mapped to that human player.
  */
 function getActiveGamepad(inputManager, preferHumanIndex) {
-    const gamepads = navigator.getGamepads();
+    // by pad index (Steam Input's pads have their own, beyond the browser's)
+    const gamepads = {};
+    for (const gp of localGamepads()) gamepads[gp.index] = gp;
 
     // Prefer the gamepad belonging to the specified human player
     if (preferHumanIndex !== undefined && inputManager?.gamepadToHumanMap) {
@@ -74,7 +77,7 @@ function getActiveGamepad(inputManager, preferHumanIndex) {
     }
 
     // Final fallback: any raw gamepad (catches freshly connected pads before first poll)
-    for (const gp of gamepads) {
+    for (const gp of Object.values(gamepads)) {
         if (gp) return gp;
     }
     return null;
@@ -91,8 +94,7 @@ export function getActiveInputType(inputManager) {
     //    Check both gamepadStates (populated after first poll) and raw navigator API
     //    (catches gamepads connected before the first polling cycle runs).
     if (inputManager?.gamepadStates?.size > 0) return 'gamepad';
-    const rawGamepads = navigator.getGamepads();
-    if (rawGamepads && Array.from(rawGamepads).some(gp => gp !== null)) return 'gamepad';
+    if (localGamepads().length > 0) return 'gamepad';
 
     // 2. Check if touch-only device (no keyboard/mouse)
     const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;

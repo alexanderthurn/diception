@@ -1,4 +1,5 @@
 import { t } from '../core/i18n.js';
+import { localGamepadByIndex } from './steam-input.js';
 import {
     GAME_ACTIONS,
     DEFAULT_BINDINGS,
@@ -301,8 +302,7 @@ export class KeyBindingDialog {
             }
 
             function captureGamepad(action, gpIndex) {
-                const gamepads = navigator.getGamepads();
-                const gp = gamepads[gpIndex];
+                const gp = localGamepadByIndex(gpIndex);
                 const baseline = gp ? gp.buttons.map(b => b.pressed) : [];
 
                 let rafId = null;
@@ -310,8 +310,7 @@ export class KeyBindingDialog {
 
                 function poll() {
                     if (done) return;
-                    const gpds = navigator.getGamepads();
-                    const current = gpds[gpIndex];
+                    const current = localGamepadByIndex(gpIndex);
                     if (current) {
                         for (let i = 0; i < current.buttons.length; i++) {
                             if (current.buttons[i].pressed && !(baseline[i] || false)) {

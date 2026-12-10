@@ -1,6 +1,7 @@
 import { isDesktopContext } from '../scenarios/user-identity.js';
 import { loadBindings } from './key-bindings.js';
 import { FWNetwork } from '../fwnetwork/fwnetwork.js';
+import { localGamepads, setSteamPadBindings } from './steam-input.js';
 
 /**
  * InputManager - Unified input handling for keyboard and gamepad.
@@ -44,6 +45,8 @@ export class InputManager {
         // Load bindings and build lookup maps
         this.bindings = loadBindings();
         this._buildMaps();
+        // Steam Input's pads press the buttons the game's actions are bound to
+        setSteamPadBindings(() => this.bindings.gamepad);
 
         // Gamepad backend: 'navigator' | 'fwnetwork'
         const saved = localStorage.getItem('gamepad_backend') || 'navigator';
@@ -154,8 +157,8 @@ export class InputManager {
             // Filter out null local slots wrapped as disconnected FWNetworkGamepad
             return FWNetwork.getInstance().getAllGamepads().filter(g => g?.connected);
         }
-        // Standard W3C
-        return Array.from(navigator.getGamepads()).filter(Boolean);
+        // Standard W3C (or Steam Input's controllers, laid out the same)
+        return localGamepads();
     }
 
     /**
@@ -408,8 +411,8 @@ export class InputManager {
         if (this._backend === 'fwnetwork') {
             gpList = FWNetwork.getInstance().getAllGamepads();
         } else {
-            // Standard W3C Gamepad API
-            gpList = navigator.getGamepads();
+            // Standard W3C Gamepad API (or Steam Input's controllers, laid out the same)
+            gpList = localGamepads();
         }
 
         const currentIndices = new Set();

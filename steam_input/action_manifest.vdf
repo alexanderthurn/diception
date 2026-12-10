@@ -1,0 +1,178 @@
+"Action Manifest"
+{
+	"configurations"
+	{
+		"controller_triton"
+		{
+			"0"
+			{
+				"path"		"config/controller_triton.vdf"
+			}
+		}
+		"controller_neptune"
+		{
+			"0"
+			{
+				"path"		"config/controller_neptune.vdf"
+			}
+		}
+		"controller_steamcontroller_gordon"
+		{
+			"0"
+			{
+				"path"		"config/controller_steamcontroller_gordon.vdf"
+			}
+		}
+		"controller_ps4"
+		{
+			"0"
+			{
+				"path"		"config/controller_ps4.vdf"
+			}
+		}
+		"controller_ps5"
+		{
+			"0"
+			{
+				"path"		"config/controller_ps5.vdf"
+			}
+		}
+		"controller_xboxone"
+		{
+			"0"
+			{
+				"path"		"config/controller_xboxone.vdf"
+			}
+		}
+		"controller_switch_pro"
+		{
+			"0"
+			{
+				"path"		"config/controller_switch_pro.vdf"
+			}
+		}
+		"controller_generic"
+		{
+			"0"
+			{
+				"path"		"config/controller_generic.vdf"
+			}
+		}
+	}
+	"actions"
+	{
+		"GameControls"
+		{
+			"title"		"#Set_GameControls"
+			"StickPadGyro"
+			{
+				"cursor_move"
+				{
+					"title"		"#Action_CursorMove"
+					"input_mode"		"joystick_move"
+				}
+				"map_pan"
+				{
+					"title"		"#Action_MapPan"
+					"input_mode"		"joystick_move"
+				}
+			}
+			"AnalogTrigger"
+			{
+				"zoom_in"		"#Action_ZoomIn"
+				"zoom_out"		"#Action_ZoomOut"
+			}
+			"Button"
+			{
+				"confirm"		"#Action_Confirm"
+				"cancel"		"#Action_Cancel"
+				"end_turn"		"#Action_EndTurn"
+				"menu"		"#Action_Menu"
+				"move_up"		"#Action_MoveUp"
+				"move_down"		"#Action_MoveDown"
+				"move_left"		"#Action_MoveLeft"
+				"move_right"		"#Action_MoveRight"
+				"gamepad_drag"		"#Action_GamepadDrag"
+			}
+		}
+	}
+	"localization"
+	{
+		"english"
+		{
+			"Set_GameControls"		"Game Controls"
+			"Action_CursorMove"		"Move Cursor"
+			"Action_MapPan"		"Pan Map"
+			"Action_ZoomIn"		"Zoom In"
+			"Action_ZoomOut"		"Zoom Out"
+			"Action_Confirm"		"Select / Attack"
+			"Action_Cancel"		"Deselect"
+			"Action_EndTurn"		"End Turn"
+			"Action_Menu"		"Main Menu"
+			"Action_MoveUp"		"Attack Up"
+			"Action_MoveDown"		"Attack Down"
+			"Action_MoveLeft"		"Attack Left"
+			"Action_MoveRight"		"Attack Right"
+			"Action_GamepadDrag"		"Hold to Pan Map"
+			"ConfigTitle"		"DICEPTION"
+			"ConfigDesc"		"The official DICEPTION layout."
+		}
+		"german"
+		{
+			"Set_GameControls"		"Spielsteuerung"
+			"Action_CursorMove"		"Cursor bewegen"
+			"Action_MapPan"		"Karte verschieben"
+			"Action_ZoomIn"		"Heranzoomen"
+			"Action_ZoomOut"		"Herauszoomen"
+			"Action_Confirm"		"Auswählen / Angreifen"
+			"Action_Cancel"		"Abwählen"
+			"Action_EndTurn"		"Zug beenden"
+			"Action_Menu"		"Hauptmenü"
+			"Action_MoveUp"		"Angriff nach oben"
+			"Action_MoveDown"		"Angriff nach unten"
+			"Action_MoveLeft"		"Angriff nach links"
+			"Action_MoveRight"		"Angriff nach rechts"
+			"Action_GamepadDrag"		"Halten zum Verschieben"
+			"ConfigTitle"		"DICEPTION"
+			"ConfigDesc"		"Die offizielle DICEPTION-Belegung."
+		}
+		"spanish"
+		{
+			"Set_GameControls"		"Controles del juego"
+			"Action_CursorMove"		"Mover el cursor"
+			"Action_MapPan"		"Mover el mapa"
+			"Action_ZoomIn"		"Acercar"
+			"Action_ZoomOut"		"Alejar"
+			"Action_Confirm"		"Seleccionar / Atacar"
+			"Action_Cancel"		"Deseleccionar"
+			"Action_EndTurn"		"Terminar turno"
+			"Action_Menu"		"Menú principal"
+			"Action_MoveUp"		"Atacar arriba"
+			"Action_MoveDown"		"Atacar abajo"
+			"Action_MoveLeft"		"Atacar a la izquierda"
+			"Action_MoveRight"		"Atacar a la derecha"
+			"Action_GamepadDrag"		"Mantener para mover el mapa"
+			"ConfigTitle"		"DICEPTION"
+			"ConfigDesc"		"La configuración oficial de DICEPTION."
+		}
+		"schinese"
+		{
+			"Set_GameControls"		"游戏操作"
+			"Action_CursorMove"		"移动光标"
+			"Action_MapPan"		"拖动地图"
+			"Action_ZoomIn"		"放大"
+			"Action_ZoomOut"		"缩小"
+			"Action_Confirm"		"选择 / 进攻"
+			"Action_Cancel"		"取消选择"
+			"Action_EndTurn"		"结束回合"
+			"Action_Menu"		"主菜单"
+			"Action_MoveUp"		"向上进攻"
+			"Action_MoveDown"		"向下进攻"
+			"Action_MoveLeft"		"向左进攻"
+			"Action_MoveRight"		"向右进攻"
+			"Action_GamepadDrag"		"按住以拖动地图"
+			"ConfigTitle"		"DICEPTION"
+			"ConfigDesc"		"DICEPTION 官方按键配置。"
+		}
+	}
+}

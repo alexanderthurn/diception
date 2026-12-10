@@ -3,15 +3,19 @@
 Three different kinds of file live here and they are easy to confuse, because
 nothing in the names says which is which.
 
-## Shipped with the game
+## Shipped with the game — `../steam_input/`
 
-| File | |
-| --- | --- |
-| `game_actions_X.vdf` | Steam Input action manifest — the action names shown on Steam Deck and in the controller configurator. Localized (english / german / spanish / schinese). |
+The Steam Input action manifest (`steam_input/action_manifest.vdf`) and one official layout
+per controller type (`steam_input/config/*.vdf`) live in `steam_input/` at the repo root,
+written by `python scripts/steam-input-layouts.py` (edit that script, not the files). Action
+names must match `src/input/steam-input.js`.
 
-It is **copied** into `dist-tauri/{win,mac,linux}/` by the `tauri:build:*` scripts
-in `package.json` and by `scripts/electron-postbuild.js`, and the depots pick it
-up from there. Electron includes it via `build.files` in `package.json`.
+The whole folder is copied to the root of every depot by the `tauri:build:*` scripts in
+`package.json` and by `scripts/electron-postbuild.js`. Steamworks → Steam Input →
+"Custom Configuration" points at `steam_input/action_manifest.vdf` (relative to the install
+folder). The Tauri build also hands the file to Steam itself (`steam_input_init` in
+`src-tauri/src/lib.rs`); steamworks.js (Electron) can't, so there the Steamworks setting is
+what finds it.
 
 ## Read by the build, never shipped
 
@@ -21,7 +25,7 @@ up from there. Electron includes it via `build.files` in `package.json`.
 | `depot_build_{win,mac,linux}.vdf` | Depot definitions: win `4429001`, mac `4429002`, linux `4429003`. |
 
 Every depot's `ContentRoot` points at `../dist-tauri/<platform>`, **not** at this
-folder — so nothing here is swept into a depot except the file named above.
+folder — so nothing here is swept into a depot.
 
 `steam/output/` is where steamcmd writes build logs and its chunk cache. It is
 gitignored.

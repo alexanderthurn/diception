@@ -17,6 +17,8 @@ contextBridge.exposeInMainWorld('steam', {
     setStat:                 (name, value) => ipcRenderer.invoke('steam:setStat', name, value),
     clearAchievement:        (id) => ipcRenderer.invoke('steam:clearAchievement', id),
     resetAllStats:           (achievementsToo) => ipcRenderer.invoke('steam:resetAllStats', achievementsToo),
+    inputInit:               (setName, digital, analog) => ipcRenderer.invoke('steam:inputInit', setName, digital, analog),
+    inputPoll:               () => ipcRenderer.invoke('steam:inputPoll'),
 });
 
 // ── Window management ─────────────────────────────────────────────────────────

@@ -19,6 +19,164 @@ struct SteamApp {
     /// (Remote Play, Game Overlay, etc.).
     #[allow(dead_code)]
     _steam_cbs: Vec<steamworks::CallbackHandle>,
+    /// Steam Input, once the page started it (steam_input_init)
+    input: Option<SteamInputSetup>,
+}
+
+/// The game's Steam Input actions: names as in steam_input/action_manifest.vdf, handles found
+/// lazily (Steam knows them only once it has loaded the manifest — 0 until then).
+#[cfg(not(target_os = "android"))]
+struct SteamInputSetup {
+    set_name: String,
+    set: u64,
+    digital: Vec<(String, u64)>,
+    analog: Vec<(String, u64)>,
+}
+
+/// steam_input/action_manifest.vdf at the depot root — beside the exe (Windows), beside the .app
+/// (macOS: exe in DICEPTION.app/Contents/MacOS) — or, in a debug build, in the project.
+#[cfg(not(target_os = "android"))]
+fn steam_input_manifest_path() -> Option<String> {
+    let exe = std::env::current_exe().ok()?;
+    let dir = exe.parent()?;
+    let mut candidates = vec![
+        dir.join("steam_input").join("action_manifest.vdf"),
+        dir.join("..").join("..").join("..").join("steam_input").join("action_manifest.vdf"),
+    ];
+    if cfg!(debug_assertions) {
+        candidates.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("steam_input").join("action_manifest.vdf"));
+    }
+    candidates
+        .into_iter()
+        .find(|p| p.exists())
+        .and_then(|p| p.canonicalize().ok())
+        .map(|p| p.to_string_lossy().into_owned())
+}
+
+#[cfg(not(target_os = "android"))]
+fn steam_input_type_name(t: steamworks::InputType) -> &'static str {
+    use steamworks::InputType::*;
+    match t {
+        SteamController => "SteamController",
+        SteamDeckController => "SteamDeckController",
+        XBox360Controller => "XBox360Controller",
+        XBoxOneController => "XBoxOneController",
+        PS3Controller => "PS3Controller",
+        PS4Controller => "PS4Controller",
+        PS5Controller => "PS5Controller",
+        SwitchProController => "SwitchProController",
+        SwitchJoyConPair => "SwitchJoyConPair",
+        SwitchJoyConSingle => "SwitchJoyConSingle",
+        GenericGamepad => "GenericGamepad",
+        _ => "Unknown",
+    }
+}
+
+/// Starts Steam Input with the game's actions (the shipped manifest handed to Steam first).
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+fn steam_input_init(
+    state: tauri::State<SteamState>,
+    set_name: String,
+    digital: Vec<String>,
+    analog: Vec<String>,
+) -> Result<bool, String> {
+    let mut guard = state.lock().map_err(|e| e.to_string())?;
+    let app = guard.as_mut().ok_or_else(|| "Steam not initialized".to_string())?;
+    if app.input.is_some() {
+        return Ok(true);
+    }
+    let input = app.client.input();
+    let manifest = steam_input_manifest_path();
+    // the path before Init and after: Steam reads it at Init, and some versions only after
+    if let Some(p) = &manifest {
+        input.set_input_action_manifest_file_path(p);
+    }
+    let ok = input.init(true);
+    if let Some(p) = &manifest {
+        let taken = input.set_input_action_manifest_file_path(p);
+        eprintln!("[Steam] input: manifest {} ({})", p, if taken { "taken" } else { "not taken" });
+    } else {
+        eprintln!("[Steam] input: no shipped manifest (Steamworks' configuration only)");
+    }
+    input.run_frame();
+    app.input = Some(SteamInputSetup {
+        set_name,
+        set: 0,
+        digital: digital.into_iter().map(|n| (n, 0)).collect(),
+        analog: analog.into_iter().map(|n| (n, 0)).collect(),
+    });
+    Ok(ok)
+}
+
+/// Every controller Steam Input handles: its type, each digital action pressed or not, each
+/// analog action's x/y. One call a frame from the page.
+#[cfg(not(target_os = "android"))]
+#[tauri::command]
+fn steam_input_poll(state: tauri::State<SteamState>) -> Result<serde_json::Value, String> {
+    let mut guard = state.lock().map_err(|e| e.to_string())?;
+    let app = guard.as_mut().ok_or_else(|| "Steam not initialized".to_string())?;
+    let input = app.client.input();
+    let Some(setup) = app.input.as_mut() else {
+        return Ok(serde_json::json!({ "controllers": [] }));
+    };
+    input.run_frame();
+    if setup.set == 0 {
+        setup.set = input.get_action_set_handle(&setup.set_name);
+    }
+    for (name, handle) in setup.digital.iter_mut() {
+        if *handle == 0 {
+            *handle = input.get_digital_action_handle(name);
+        }
+    }
+    for (name, handle) in setup.analog.iter_mut() {
+        if *handle == 0 {
+            *handle = input.get_analog_action_handle(name);
+        }
+    }
+    // STEAM_INPUT_MAX_COUNT
+    let mut handles = vec![0_u64; 16];
+    let count = input.get_connected_controllers_slice(&mut handles);
+    handles.truncate(count);
+    let mut controllers = Vec::with_capacity(count);
+    for handle in handles {
+        if setup.set != 0 {
+            input.activate_action_set_handle(handle, setup.set);
+        }
+        let mut digital = serde_json::Map::new();
+        for (name, action) in &setup.digital {
+            // (packed structs: fields copied out, never borrowed)
+            let pressed = *action != 0 && {
+                let d = input.get_digital_action_data(handle, *action);
+                let state = d.bState;
+                state
+            };
+            digital.insert(name.clone(), serde_json::Value::Bool(pressed));
+        }
+        let mut analog = serde_json::Map::new();
+        for (name, action) in &setup.analog {
+            if *action == 0 {
+                continue;
+            }
+            let a = input.get_analog_action_data(handle, *action);
+            let (active, x, y) = (a.bActive, a.x, a.y);
+            if active {
+                analog.insert(name.clone(), serde_json::json!({ "x": x, "y": y }));
+            }
+        }
+        controllers.push(serde_json::json!({
+            "handle": handle.to_string(),
+            "type": steam_input_type_name(input.get_input_type_for_handle(handle)),
+            "digital": digital,
+            "analog": analog,
+        }));
+    }
+    let resolved = setup.digital.iter().chain(setup.analog.iter()).filter(|(_, h)| *h != 0).count();
+    Ok(serde_json::json!({
+        "set": setup.set.to_string(),
+        "actions": resolved,
+        "controllers": controllers,
+    }))
 }
 
 #[cfg(not(target_os = "android"))]
@@ -265,6 +423,8 @@ const STEAM_INIT_SCRIPT: &str = r#"
         setStat:                 function(name, val){ return ipc.invoke('steam_set_stat', { statName: name, value: val }); },
         clearAchievement:        function(id)        { return ipc.invoke('steam_clear_achievement', { achievementId: id }); },
         resetAllStats:           function(achievementsToo) { return ipc.invoke('steam_reset_all_stats', { achievementsToo: !!achievementsToo }); },
+        inputInit:               function(setName, digital, analog) { return ipc.invoke('steam_input_init', { setName: setName, digital: digital, analog: analog }); },
+        inputPoll:               function()          { return ipc.invoke('steam_input_poll'); },
     };
     // Shift+Tab: prevent browser focus cycling and open overlay manually.
     // On macOS, Steam cannot inject into WKWebView's Metal surface, so we
@@ -339,6 +499,7 @@ pub fn run() {
                     steam_id,
                     app_id,
                     _steam_cbs: Vec::new(),
+                    input: None,
                 };
                 (Some(app), true)
             }
@@ -368,6 +529,8 @@ pub fn run() {
                 steam_set_stat,
                 steam_clear_achievement,
                 steam_reset_all_stats,
+                steam_input_init,
+                steam_input_poll,
                 storage_read_all,
                 storage_write_all,
                 storage_get_path,

@@ -163,6 +163,55 @@ ipcMain.handle('steam:getUnlockedAchievements', (_e, ids) => {
     return ids.filter(id => steam.achievement.isActivated(id));
 });
 
+// ── Steam Input ──────────────────────────────────────────────────────────────
+// The game's actions (steam_input/action_manifest.vdf, found by Steam through the Steamworks
+// "Custom Configuration" path — steamworks.js 0.4 can't hand it the file itself). Handles are
+// looked up lazily: Steam knows them only once it has loaded the manifest.
+
+let steamInput = null; // { setName, set, digital: Map<name, handle>, analog: Map<name, handle> }
+
+ipcMain.handle('steam:inputInit', (_e, setName, digital, analog) => {
+    if (!steam) return false;
+    if (steamInput) return true;
+    try {
+        steam.input.init();
+    } catch (e) {
+        console.warn('[Steam] input init failed:', e.message);
+        return false;
+    }
+    steamInput = {
+        setName,
+        set: 0n,
+        digital: new Map(digital.map((n) => [n, 0n])),
+        analog: new Map(analog.map((n) => [n, 0n])),
+    };
+    return true;
+});
+
+ipcMain.handle('steam:inputPoll', () => {
+    const si = steamInput;
+    if (!steam || !si) return { controllers: [] };
+    try {
+        if (!si.set) si.set = steam.input.getActionSet(si.setName);
+        for (const [n, h] of si.digital) if (!h) si.digital.set(n, steam.input.getDigitalAction(n));
+        for (const [n, h] of si.analog) if (!h) si.analog.set(n, steam.input.getAnalogAction(n));
+        const controllers = steam.input.getControllers().map((c) => {
+            if (si.set) c.activateActionSet(si.set);
+            const digital = {};
+            for (const [n, h] of si.digital) digital[n] = !!h && c.isDigitalActionPressed(h);
+            const analog = {};
+            for (const [n, h] of si.analog) if (h) analog[n] = c.getAnalogActionVector(h);
+            return { handle: String(c.getHandle()), type: String(c.getType()), digital, analog };
+        });
+        const actions = [...si.digital.values(), ...si.analog.values()].filter(Boolean).length;
+        return { set: String(si.set), actions, controllers };
+    } catch (e) {
+        if (!si.warned) console.warn('[Steam] input poll failed:', e.message);
+        si.warned = true;
+        return { controllers: [] };
+    }
+});
+
 ipcMain.handle('steam:getStatI32', (_e, name) =>
     steam?.stats.getInt(name) ?? 0);
 
